@@ -106,7 +106,107 @@ let isRotating = false;
 let isCustomModelLoaded = false;
 let modelScale = 1;
 let modelBaseY = 0;
+let currentCenterY = 2.87;
+let currentModelKey = 'orbit';
+const loadedModelCache = {};
 const sectionPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1000);
+
+const modelsConfig = {
+    orbit: {
+        id: 'orbit',
+        name: 'ORBIT',
+        file: 'models/building.glb',
+        defaultTitle: '전체 매스 (Overall Massing)',
+        defaultDesc: '[CORE]로 모으고, [LOOP]로 순환하며, [NEXUS]로 연결한다. 서로 다른 속도의 삶이 부딪히지 않고 공존하는 우주의 질서를 통해, 타인은 비로소 가족이 된다.',
+        section: {
+            sliderMin: 0.5,
+            sliderMax: 6.5,
+            sliderStep: 0.1,
+            defaultSliderVal: 6.5,
+            cuts: [
+                { id: 'btn-sec-all', label: '전체', value: 'all' },
+                { id: 'btn-sec-2f', label: '2층 실내', value: 6.0 },
+                { id: 'btn-sec-1f', label: '1층 실내', value: 3.0 }
+            ]
+        },
+        elements: [
+            {
+                key: 'core',
+                label: 'CORE (Sunken Living)',
+                title: 'CORE (Sunken Living)',
+                desc: '대지 중앙에 30cm 낮춘 원형 선큰 거실을 배치하여, 흩어진 개인들을 안쪽으로 끌어당기는 강력한 물리적 구심점을 형성한다.'
+            },
+            {
+                key: 'loop',
+                label: 'LOOP (1.4m Circulation Loop)',
+                title: 'LOOP (1.4m Circulation Loop)',
+                desc: '직각의 개인방 사이를 연결하는 곡선의 순환 복도로, 서로 다른 시간대를 사는 거주자들이 좁은 복도에서 충돌 없이 유연하게 교차하는 조율 장치이다.'
+            },
+            {
+                key: 'nexus',
+                label: 'NEXUS (Void & Atrium)',
+                title: 'NEXUS (Void & Atrium)',
+                desc: '1층과 2층을 수직으로 관통하는 아트리움(Void)을 통해 시선이 끊임없이 교차하며, 물리적 거리는 두되 심리적 유대를 유지하는 느슨한 연대를 구축한다.'
+            },
+            {
+                key: 'screen',
+                label: 'Brick Screen (영롱쌓기)',
+                title: 'Brick Screen (영롱쌓기)',
+                desc: '외부 시선은 벽돌 스크린에 막혀 프라이버시를 완벽하게 보호받고, 내부에서는 벽돌 틈 사이로 답답함 없이 외부 풍경을 조망한다.'
+            }
+        ],
+        specs: [
+            { label: 'SITE AREA', value: '286.30 ㎡' },
+            { label: 'G.F.A', value: '225.28 ㎡' },
+            { label: 'MATERIAL', value: 'Red Brick' }
+        ]
+    },
+    coexistence: {
+        id: 'coexistence',
+        name: '공존의 풍경화',
+        file: 'models/coexistence.glb',
+        defaultTitle: '각자의 공간, 하나의 지붕',
+        defaultDesc: '네 세대가 같은 나무를 바라보는 소규모 복합문화시설',
+        section: {
+            sliderMin: -4.4,
+            sliderMax: 25.3,
+            sliderStep: 0.1,
+            defaultSliderVal: 25.3,
+            cuts: [
+                { id: 'btn-sec-all', label: '전체', value: 'all' },
+                { id: 'btn-sec-3f', label: '3F 실내', value: 11.2 },
+                { id: 'btn-sec-2f', label: '2F 실내', value: 7.6 },
+                { id: 'btn-sec-1f', label: '1F 실내', value: 4.0 },
+                { id: 'btn-sec-b1', label: 'B1 실내', value: -0.5 }
+            ]
+        },
+        elements: [
+            {
+                key: 'zoning_split',
+                label: '영역의 구분',
+                title: '영역의 구분',
+                desc: '세대별 주점유 영역을 층과 레벨로 나눈다'
+            },
+            {
+                key: 'zoning_view',
+                label: '시선의 중심 공유',
+                title: '시선의 중심 공유',
+                desc: '서로가 아니라 가운데 나무를 본다'
+            },
+            {
+                key: 'zoning_bg',
+                label: '일상의 배경화',
+                title: '일상의 배경화',
+                desc: '다른 세대가 마찰이 아닌 살아가는 풍경이 된다'
+            }
+        ],
+        specs: [
+            { label: 'SITE AREA', value: '1,448㎡' },
+            { label: 'G.F.A', value: '2,387㎡' },
+            { label: 'SCALE', value: '지하 1층 · 지상 4층' }
+        ]
+    }
+};
 
 function initThreeViewer() {
     const container = document.getElementById('three-canvas-wrap');
@@ -114,7 +214,7 @@ function initThreeViewer() {
 
     // Scene & Camera
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf8fafc);
+    scene.background = new THREE.Color(0xEEEEEC);
 
     camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
     camera.position.set(24, 18, 26);
@@ -134,7 +234,7 @@ function initThreeViewer() {
     controls.maxPolarAngle = Math.PI / 2 - 0.02;
 
     // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
     scene.add(ambientLight);
 
     const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
@@ -147,11 +247,58 @@ function initThreeViewer() {
     scene.add(dirLight2);
 
     // Architectural Ground Grid (Light architectural tone)
-    const gridHelper = new THREE.GridHelper(50, 50, 0x0d9488, 0xd1d5db);
+    const gridHelper = new THREE.GridHelper(50, 50, 0xD6D6D2, 0xE4E4E0);
     gridHelper.position.y = -0.01;
     scene.add(gridHelper);
 
-    // Create ORBIT Conceptual Masses: 가운데 원통(CORE) + 둘레 원형 링(LOOP) + 네 방향 상자 4개(Room 1–4) + NEXUS + Screen
+    // Procedural Fallback Mass (shown only if models fail to load)
+    buildProceduralOrbitMass();
+
+    // Resize Handler
+    window.addEventListener('resize', () => {
+        if (!container || !renderer || !camera) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    // Animation Loop
+    function animate() {
+        requestAnimationFrame(animate);
+        if (isRotating && massGroup) {
+            massGroup.rotation.y += 0.005;
+        }
+        controls.update();
+        renderer.render(scene, camera);
+    }
+    animate();
+
+    // Button Events
+    document.getElementById('btn-mode-rotate').addEventListener('click', function() {
+        isRotating = !isRotating;
+        this.classList.toggle('active', isRotating);
+        this.innerText = isRotating ? 'Auto Rotate OFF' : 'Auto Rotate ON';
+    });
+
+    document.getElementById('btn-mode-reset').addEventListener('click', function() {
+        if (isCustomModelLoaded) {
+            controls.target.set(0, currentCenterY, 0);
+            camera.position.set(20, currentCenterY + 10, 22);
+        } else {
+            camera.position.set(24, 18, 26);
+            controls.target.set(0, 3, 0);
+        }
+        controls.update();
+        if (massGroup) massGroup.rotation.y = 0;
+        setSectionCut('all');
+        resetMassHighlight();
+    });
+
+    // Initial Model Load: ORBIT
+    switchModel('orbit');
+}
+
+function buildProceduralOrbitMass() {
     massGroup = new THREE.Group();
 
     const clayMaterial = new THREE.MeshStandardMaterial({
@@ -180,7 +327,6 @@ function initThreeViewer() {
         transmission: 0.6
     });
 
-    // 1. CORE (Sunken Living): 대지 중앙 원통
     const core = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 1.6, 32), clayMaterial);
     core.position.set(0, 0.8, 0);
     core.castShadow = true;
@@ -188,25 +334,21 @@ function initThreeViewer() {
     core.name = 'core';
     massGroup.add(core);
 
-    // 2. LOOP (1.4m Circulation Loop): 둘레 순환 링
     const loop = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.2, 2.8, 32, 1, true), loopMaterial);
     loop.position.set(0, 1.4, 0);
     loop.name = 'loop';
     massGroup.add(loop);
 
-    // 3. NEXUS (Void & Atrium): 1~2층 수직 관통 아트리움
     const nexus = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 4.5, 32), glassMaterial);
     nexus.position.set(0, 3.25, 0);
     nexus.name = 'nexus';
     massGroup.add(nexus);
 
-    // 4. Brick Screen (영롱쌓기): 2층 도로변 벽돌 이중 외피 스크린
     const screen = new THREE.Mesh(new THREE.BoxGeometry(9.0, 3.0, 0.4), brickMaterial);
     screen.position.set(0, 4.5, 6.8);
     screen.name = 'screen';
     massGroup.add(screen);
 
-    // 5. 네 방향 상자 4개 (Room 1 ~ 4)
     const roomGeo = new THREE.BoxGeometry(4.2, 3.2, 4.2);
     const roomPositions = [
         [-6.5, 1.6, 0],
@@ -224,49 +366,6 @@ function initThreeViewer() {
     });
 
     scene.add(massGroup);
-
-    // Resize Handler
-    window.addEventListener('resize', () => {
-        if (!container) return;
-        camera.aspect = container.clientWidth / container.clientHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(container.clientWidth, container.clientHeight);
-    });
-
-    // Animate Loop
-    function animate() {
-        requestAnimationFrame(animate);
-        if (isRotating && massGroup) {
-            massGroup.rotation.y += 0.005;
-        }
-        controls.update();
-        renderer.render(scene, camera);
-    }
-    animate();
-
-    // Button Events
-    document.getElementById('btn-mode-rotate').addEventListener('click', function() {
-        isRotating = !isRotating;
-        this.classList.toggle('active', isRotating);
-        this.innerText = isRotating ? 'Auto Rotate OFF' : 'Auto Rotate ON';
-    });
-
-    document.getElementById('btn-mode-reset').addEventListener('click', function() {
-        if (isCustomModelLoaded) {
-            controls.target.set(0, 2.87, 0);
-            camera.position.set(20, 12.87, 22);
-        } else {
-            camera.position.set(24, 18, 26);
-            controls.target.set(0, 3, 0);
-        }
-        controls.update();
-        if (massGroup) massGroup.rotation.y = 0;
-        setSectionCut('all');
-        resetMassHighlight();
-    });
-
-    // Check if user has a custom gltf/glb file in models/ folder
-    loadStaticGltfIfExists('models/building.glb');
 }
 
 // 3-1. Section Cut Logic (Clipping Plane)
@@ -277,6 +376,7 @@ function enableSectionControls(enabled = true) {
 }
 
 function setSectionCut(heightOrMode) {
+    const config = modelsConfig[currentModelKey];
     const heightValEl = document.getElementById('sec-height-val');
     const sliderEl = document.getElementById('sec-slider');
     document.querySelectorAll('.section-btn').forEach(btn => btn.classList.remove('active'));
@@ -284,7 +384,7 @@ function setSectionCut(heightOrMode) {
     if (heightOrMode === 'all') {
         sectionPlane.constant = 1000;
         if (heightValEl) heightValEl.innerText = "자르지 않음";
-        if (sliderEl) sliderEl.value = 6.5;
+        if (sliderEl && config) sliderEl.value = config.section.defaultSliderVal;
         const btnAll = document.getElementById('btn-sec-all');
         if (btnAll) btnAll.classList.add('active');
     } else {
@@ -293,12 +393,12 @@ function setSectionCut(heightOrMode) {
         if (heightValEl) heightValEl.innerText = `자르는 높이 ${h.toFixed(1)} m`;
         if (sliderEl) sliderEl.value = h;
 
-        if (Math.abs(h - 6.0) < 0.05) {
-            const btn2f = document.getElementById('btn-sec-2f');
-            if (btn2f) btn2f.classList.add('active');
-        } else if (Math.abs(h - 3.0) < 0.05) {
-            const btn1f = document.getElementById('btn-sec-1f');
-            if (btn1f) btn1f.classList.add('active');
+        if (config) {
+            const matchCut = config.section.cuts.find(c => c.value !== 'all' && Math.abs(c.value - h) < 0.15);
+            if (matchCut) {
+                const btn = document.getElementById(matchCut.id);
+                if (btn) btn.classList.add('active');
+            }
         }
     }
 }
@@ -313,16 +413,106 @@ const dracoLoader = new THREE.DRACOLoader();
 dracoLoader.setDecoderPath('models/draco/');
 gltfLoader.setDRACOLoader(dracoLoader);
 
-function loadStaticGltfIfExists(modelUrl) {
+function applyModelUI(modelKey) {
+    const config = modelsConfig[modelKey];
+    if (!config) return;
+
+    // 1. Model switch buttons
+    document.querySelectorAll('.model-switch-btn').forEach(btn => btn.classList.remove('active'));
+    const activeSwitchBtn = document.getElementById(`btn-model-${modelKey}`);
+    if (activeSwitchBtn) activeSwitchBtn.classList.add('active');
+
+    // 2. Section view buttons
+    const secWrap = document.getElementById('sec-buttons-wrap');
+    if (secWrap) {
+        secWrap.style.gridTemplateColumns = `repeat(${config.section.cuts.length}, 1fr)`;
+        secWrap.innerHTML = config.section.cuts.map(cut => `
+            <button class="v-btn section-btn ${cut.value === 'all' ? 'active' : ''}" id="${cut.id}" onclick="setSectionCut(${cut.value === 'all' ? "'all'" : cut.value})" style="text-align: center;">${cut.label}</button>
+        `).join('');
+    }
+
+    // 3. Section slider & label
+    const slider = document.getElementById('sec-slider');
+    if (slider) {
+        slider.min = config.section.sliderMin;
+        slider.max = config.section.sliderMax;
+        slider.step = config.section.sliderStep;
+        slider.value = config.section.defaultSliderVal;
+        slider.disabled = !isCustomModelLoaded;
+    }
+    const heightValEl = document.getElementById('sec-height-val');
+    if (heightValEl) heightValEl.innerText = "자르지 않음";
+
+    // 4. Explore key elements buttons
+    const partWrap = document.getElementById('part-buttons-wrap');
+    if (partWrap) {
+        partWrap.innerHTML = config.elements.map(el => `
+            <button class="v-btn part-btn" onclick="highlightPart('${el.key}')">${el.label}</button>
+        `).join('');
+    }
+
+    // 5. Default description box
+    const annoTitle = document.getElementById('anno-title');
+    const annoDesc = document.getElementById('anno-desc');
+    if (annoTitle) annoTitle.innerText = config.defaultTitle;
+    if (annoDesc) annoDesc.innerText = config.defaultDesc;
+
+    // 6. Specs at bottom
+    const specsWrap = document.getElementById('viewer-specs-wrap');
+    if (specsWrap) {
+        specsWrap.innerHTML = config.specs.map(s => `
+            <div class="spec-item">
+                <span>${s.label}</span>
+                <strong>${s.value}</strong>
+            </div>
+        `).join('');
+    }
+}
+
+function switchModel(modelKey) {
+    if (!modelsConfig[modelKey]) return;
+    currentModelKey = modelKey;
+    const config = modelsConfig[modelKey];
+
+    // Remove previous model from scene
+    if (massGroup) {
+        scene.remove(massGroup);
+        massGroup = null;
+    }
+
+    // Reset clipping plane
+    sectionPlane.constant = 1000;
+
+    applyModelUI(modelKey);
+
+    // If cached, reuse cached clone
+    if (loadedModelCache[modelKey]) {
+        applyLoadedModel(loadedModelCache[modelKey].clone(), config.name);
+    } else {
+        loadModelFile(modelKey);
+    }
+}
+
+function loadModelFile(modelKey) {
+    const config = modelsConfig[modelKey];
+    if (!config) return;
+
     gltfLoader.load(
-        modelUrl,
+        config.file,
         function (gltf) {
-            console.log('Custom GLTF model loaded successfully:', modelUrl);
-            applyLoadedModel(gltf.scene, '사용자 로컬 3D 모델 (building.glb)');
+            loadedModelCache[modelKey] = gltf.scene;
+            if (currentModelKey === modelKey) {
+                applyLoadedModel(gltf.scene.clone(), config.name);
+            }
         },
-        undefined,
+        function (xhr) {
+            if (currentModelKey === modelKey && xhr.total > 0) {
+                const titleEl = document.getElementById('anno-title');
+                if (titleEl) titleEl.innerText = `${config.name} 로딩 중... (${Math.round((xhr.loaded / xhr.total) * 100)}%)`;
+            }
+        },
         function (error) {
-            console.log('No local models/building.glb found. Using procedural mass.');
+            console.error(`Failed to load ${config.file}:`, error);
         }
     );
 }
@@ -371,13 +561,17 @@ function applyLoadedModel(modelScene, modelName) {
     modelBaseY = modelScene.position.y;
 
     modelScene.traverse(node => {
-        if (node.isMesh && node.material) {
-            if (Array.isArray(node.material)) {
-                node.material.forEach(m => {
-                    m.clippingPlanes = [sectionPlane];
-                });
-            } else {
-                node.material.clippingPlanes = [sectionPlane];
+        if (node.isMesh) {
+            node.castShadow = true;
+            node.receiveShadow = true;
+            if (node.material) {
+                if (Array.isArray(node.material)) {
+                    node.material.forEach(m => {
+                        m.clippingPlanes = [sectionPlane];
+                    });
+                } else {
+                    node.material.clippingPlanes = [sectionPlane];
+                }
             }
         }
     });
@@ -389,124 +583,64 @@ function applyLoadedModel(modelScene, modelName) {
     massGroup.add(modelScene);
     scene.add(massGroup);
 
-    const centerY = (size.y * scale) / 2;
-    controls.target.set(0, centerY, 0);
-    camera.position.set(20, centerY + 10, 22);
-    camera.lookAt(0, centerY, 0);
+    currentCenterY = (size.y * scale) / 2;
+    controls.target.set(0, currentCenterY, 0);
+    camera.position.set(20, currentCenterY + 10, 22);
+    camera.lookAt(0, currentCenterY, 0);
     controls.update();
 
-    document.getElementById('anno-title').innerText = "전체 매스 (Overall Massing)";
-    document.getElementById('anno-desc').innerText = "[CORE]로 모으고, [LOOP]로 순환하며, [NEXUS]로 연결한다. 서로 다른 속도의 삶이 부딪히지 않고 공존하는 우주적 질서를 통해, 타인은 비로소 가족이 된다.";
+    applyModelUI(currentModelKey);
 }
 
-// 3D Mass Highlight & Spatial Description
-const partAnnotations = {
-    core: {
-        title: "CORE (Sunken Living)",
-        desc: "대지 중앙에 30cm 낮춘 원형 선큰 거실을 배치하여, 흩어진 개인들을 안쪽으로 끌어당기는 강력한 심리적 구심점을 형성한다."
-    },
-    loop: {
-        title: "LOOP (1.4m Circulation Loop)",
-        desc: "직각의 개인방 사이를 연결하는 곡선형 순환 복도는, 서로 다른 시간대를 사는 거주자들이 좁은 복도에서 충돌 없이 유연하게 교차하는 조율 장치이다."
-    },
-    nexus: {
-        title: "NEXUS (Void & Atrium)",
-        desc: "1층과 2층을 수직으로 관통하는 아트리움(Void)을 통해 시선이 끊임없이 교차하며, 물리적 거리는 두되 심리적 유대는 유지하는 느슨한 연대를 구축한다."
-    },
-    screen: {
-        title: "Brick Screen (영롱쌓기)",
-        desc: "외부 시선은 벽돌 스크린에 막혀 프라이버시를 완벽하게 보호함. 내부에서는 벽돌 틈 사이로 답답함 없이 외부 풍경을 조망함."
-    }
-};
-
-function highlightPart(partName) {
-    if (!massGroup) return;
-
+function highlightPart(partKey) {
     document.querySelectorAll('.part-btn').forEach(btn => btn.classList.remove('active'));
     const targetBtn = (typeof event !== 'undefined' && event && event.currentTarget) ?
         event.currentTarget :
-        document.querySelector(`.part-btn[onclick*="${partName}"]`);
+        document.querySelector(`.part-btn[onclick*="${partKey}"]`);
     if (targetBtn) targetBtn.classList.add('active');
 
-    if (!isCustomModelLoaded) {
+    const config = modelsConfig[currentModelKey];
+    if (config) {
+        const el = config.elements.find(e => e.key === partKey);
+        if (el) {
+            const annoTitle = document.getElementById('anno-title');
+            const annoDesc = document.getElementById('anno-desc');
+            if (annoTitle) annoTitle.innerText = el.title;
+            if (annoDesc) annoDesc.innerText = el.desc;
+        }
+    }
+
+    if (!isCustomModelLoaded && massGroup) {
         massGroup.children.forEach(mesh => {
-            if (mesh.name === partName) {
+            if (mesh.name === partKey) {
                 mesh.material = new THREE.MeshStandardMaterial({
                     color: 0x5eead4,
                     roughness: 0.2,
                     metalness: 0.3,
-                    emissive: 0x134e4a,
-                    wireframe: isWireframe
+                    emissive: 0x134e4a
                 });
             } else {
                 mesh.material = new THREE.MeshStandardMaterial({
                     color: 0x475569,
                     roughness: 0.6,
                     transparent: true,
-                    opacity: 0.35,
-                    wireframe: isWireframe
+                    opacity: 0.35
                 });
             }
         });
     }
-
-    const info = partAnnotations[partName];
-    if (info) {
-        document.getElementById('anno-title').innerText = info.title;
-        document.getElementById('anno-desc').innerText = info.desc;
-    }
 }
 
 function resetMassHighlight() {
-    if (!massGroup) return;
     document.querySelectorAll('.part-btn').forEach(btn => btn.classList.remove('active'));
 
-    if (!isCustomModelLoaded) {
-        const clayMaterial = new THREE.MeshStandardMaterial({
-            color: 0xe2e8f0,
-            roughness: 0.35,
-            metalness: 0.1,
-            wireframe: isWireframe
-        });
-
-        const brickMaterial = new THREE.MeshStandardMaterial({
-            color: 0xb45309,
-            roughness: 0.7,
-            metalness: 0.05,
-            wireframe: isWireframe
-        });
-
-        const loopMaterial = new THREE.MeshStandardMaterial({
-            color: 0x94a3b8,
-            roughness: 0.4,
-            metalness: 0.1,
-            wireframe: isWireframe
-        });
-
-        const glassMaterial = new THREE.MeshPhysicalMaterial({
-            color: 0x5eead4,
-            transparent: true,
-            opacity: 0.45,
-            roughness: 0.1,
-            transmission: 0.6,
-            wireframe: isWireframe
-        });
-
-        massGroup.children.forEach(mesh => {
-            if (mesh.name === 'nexus') {
-                mesh.material = glassMaterial;
-            } else if (mesh.name === 'screen') {
-                mesh.material = brickMaterial;
-            } else if (mesh.name === 'loop') {
-                mesh.material = loopMaterial;
-            } else {
-                mesh.material = clayMaterial;
-            }
-        });
+    const config = modelsConfig[currentModelKey];
+    if (config) {
+        const titleEl = document.getElementById('anno-title');
+        const descEl = document.getElementById('anno-desc');
+        if (titleEl) titleEl.innerText = config.defaultTitle;
+        if (descEl) descEl.innerText = config.defaultDesc;
     }
-
-    document.getElementById('anno-title').innerText = "전체 매스 (Overall Massing)";
-    document.getElementById('anno-desc').innerText = "[CORE]로 모으고, [LOOP]로 순환하며, [NEXUS]로 연결한다. 서로 다른 속도의 삶이 부딪히지 않고 공존하는 우주적 질서를 통해, 타인은 비로소 가족이 된다.";
 }
 
 // --- 4. Audience-Tailored 30-Sec Briefing Logic ---
