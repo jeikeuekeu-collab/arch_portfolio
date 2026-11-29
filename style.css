@@ -118,22 +118,11 @@ tr.tot td{font-weight:700;border-bottom:2px solid var(--sc,var(--ink))}
 .seg button:focus-visible{outline:2px solid var(--viv);outline-offset:2px}
 input[type=range]{width:100%;accent-color:var(--viv)}
 
-/* leather cover */
-.pg.leather{background:#141216;color:#e9e3d3;padding:0;overflow:hidden;
-  background-image:radial-gradient(120% 80% at 30% 20%,rgba(255,255,255,.08),transparent 60%),radial-gradient(circle at 70% 85%,rgba(132,0,22,.10),transparent 45%),repeating-radial-gradient(circle at 13% 37%,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
-.leather .stitch{position:absolute;inset:16px;border:1.5px dashed rgba(233,227,211,.22);border-radius:14px;pointer-events:none}
-.leather .emb{position:absolute;left:46px;top:430px;display:grid;gap:4px;color:#36323a;text-shadow:0 1px 0 rgba(255,255,255,.13),0 -1px 0 rgba(0,0,0,.7)}
-.leather .emb .hand{font-size:26px;color:#c9c1ad;text-shadow:none}
-.leather .emb b{font:800 54px/.95 Archivo,sans-serif;letter-spacing:-.01em}
-.leather .emb i{font:600 15px Archivo;font-style:normal;letter-spacing:.2em}
-.leather .owner{position:absolute;left:46px;bottom:48px;font-size:12.5px;color:#8f8a92;letter-spacing:.04em}
-.leather .band{position:absolute;left:0;right:0;top:372px;height:10px;background:linear-gradient(#f4ecc2,#d8ccbb 60%,#b9ad97);box-shadow:0 3px 4px rgba(0,0,0,.55);z-index:3}
-.leather .flap{position:absolute;right:0;top:26px;bottom:26px;width:178px;border-radius:30px 0 0 30px;background:#1a181c;
-  background-image:radial-gradient(90% 60% at 30% 30%,rgba(255,255,255,.06),transparent 70%);box-shadow:-8px 0 16px rgba(0,0,0,.55),inset 1px 0 0 rgba(255,255,255,.05);z-index:2}
-.leather .flap .stitch{inset:12px;border-radius:22px 0 0 22px;border-right:0}
-.leather .studs{position:absolute;left:20px;bottom:70px;width:138px;height:138px;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.7))}
-.leather .charm{position:absolute;left:60px;top:0;width:220px;height:330px;z-index:4;filter:drop-shadow(0 6px 6px rgba(0,0,0,.55))}
-.back-leather .stitch{inset:16px}
+/* cover */
+.pg.cover-red{background:var(--red);background-image:linear-gradient(90deg,rgba(0,0,0,.25),transparent 5%);color:var(--yel);padding:80px 64px 70px;justify-content:space-between}
+.pg.cover-red.back{background-image:linear-gradient(-90deg,rgba(0,0,0,.25),transparent 5%)}
+.cover-red h1{font:800 92px/.9 Archivo,sans-serif;margin:0;letter-spacing:-.01em}
+.cover-red .name{font:500 22px "IBM Plex Sans KR";letter-spacing:.12em;margin:0}
 
 .mtabs{display:none}
 
