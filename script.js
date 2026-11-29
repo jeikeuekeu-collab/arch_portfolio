@@ -23,12 +23,13 @@ const projectsData = [
         category: "public",
         year: "2026.Fall / 2학년 2학기",
         location: "경기도 성남시 분당구 정자동 219-1, 219-2",
-        area: "대지 1,448.0㎡ / 지하 1층 · 지상 4층 / 지하 1,254㎡",
-        structure: "철근콘크리트조 · 곡면 금속지붕",
-        concept: "섞는 대신, 같은 풍경을 바라보게. 인사할 의무 없는 거리에서 같은 풍경을 겪는다 (약 8~13m). 배제 대신, 거리를 각자 고른다. 네 세대가 같은 나무를 바라보는 소규모 복합문화시설.",
+        area: "대지 1,448㎡ / 연면적 2,387㎡ / 지하 1층 · 지상 4층",
+        structureLabel: "주용도",
+        structure: "소규모 공공 복합문화시설",
+        concept: "공존은 섞임이 아니라 함께 있음이다. 낯선 타인은 다가가면 부담이 되지만, 한 걸음 떨어져 보면 풍경이 된다. 공존의 풍경화는 각자의 삶이 서로의 배경이 되어, 하나의 그림 안에 나란히 놓이는 장면이다.",
         images: [
-            "projects/coexistence/images/11b_section_EE.jpg",
-            "projects/coexistence/images/05_site_plan.jpg"
+            "projects/coexistence/images/00_main_render.jpg",
+            "projects/coexistence/images/r1_void_interior.jpg"
         ],
         detailUrl: "projects/coexistence/index.html"
     }
@@ -49,7 +50,7 @@ function openProjectModal(id) {
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.2rem; border-radius: var(--radius-sm); border: 1px solid var(--border);">
             <div><strong>대지위치:</strong> <span style="color: var(--text-secondary);">${project.location}</span></div>
             <div><strong>규모/면적:</strong> <span style="color: var(--text-secondary);">${project.area}</span></div>
-            <div style="grid-column: span 2;"><strong>구조 및 재료:</strong> <span style="color: var(--text-secondary);">${project.structure}</span></div>
+            <div style="grid-column: span 2;"><strong>${project.structureLabel ? project.structureLabel : '구조 및 재료'}:</strong> <span style="color: var(--text-secondary);">${project.structure}</span></div>
         </div>
 
         <div style="margin-bottom: 2rem;">
