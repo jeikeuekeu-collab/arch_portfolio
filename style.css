@@ -119,10 +119,11 @@ tr.tot td{font-weight:700;border-bottom:2px solid var(--sc,var(--ink))}
 input[type=range]{width:100%;accent-color:var(--viv)}
 
 /* cover */
-.pg.cover-red{background:var(--red);background-image:linear-gradient(90deg,rgba(0,0,0,.25),transparent 5%);color:var(--yel);padding:80px 64px 70px;justify-content:space-between}
-.pg.cover-red.back{background-image:linear-gradient(-90deg,rgba(0,0,0,.25),transparent 5%)}
-.cover-red h1{font:800 92px/.9 Archivo,sans-serif;margin:0;letter-spacing:-.01em}
-.cover-red .name{font:500 22px "IBM Plex Sans KR";letter-spacing:.12em;margin:0}
+.cover .pg,.pg.cover{background:var(--red);background-image:linear-gradient(90deg,rgba(0,0,0,.22),transparent 6%),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px);color:var(--yel);padding:70px 60px}
+.pg.cover h1{font:800 58px/.95 Archivo,sans-serif;margin:0;letter-spacing:-.01em}
+.pg.cover .label{margin-top:auto;border:1.5px solid var(--yel);padding:14px 18px;display:grid;gap:4px;font-size:14px;width:max-content}
+.pg.cover .label b{font:22px "Nanum Pen Script";font-weight:400}
+.pg.backcover{background:var(--red);color:var(--yel);background-image:linear-gradient(-90deg,rgba(0,0,0,.22),transparent 6%);justify-content:flex-end}
 
 .mtabs{display:none}
 
