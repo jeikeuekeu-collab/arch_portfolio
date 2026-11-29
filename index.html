@@ -15,12 +15,9 @@
   <div class="nav"><button id="btn-prev" aria-label="이전 페이지">←</button><span class="pno hand" id="pno">cover</span><button id="btn-next" aria-label="다음 페이지">→</button></div>
 </header>
 <main class="stage" id="stage">
-  <div class="scaler" id="scaler">
-    <div class="book" id="book"></div>
-    <div class="single" id="single" style="display:none"></div>
-  </div>
+  <div class="bookwrap"><div id="book"></div></div>
+  <div class="tabs" id="tabs"></div>
 </main>
-<div class="tabs" id="tabs"></div>
 <nav class="mtabs" id="mtabs" aria-label="장 바로가기"></nav>
 <div class="lb" id="lb" role="dialog" aria-label="크게 보기"><button aria-label="닫기">×</button><img alt=""></div>
 
@@ -29,6 +26,7 @@
 <script src="lib/GLTFLoader.js"></script>
 <script src="lib/DRACOLoader.js"></script>
 <script src="lib/OrbitControls.js"></script>
+<script src="lib/page-flip.browser.js"></script>
 <script src="viewer.js"></script>
 <script src="book.js"></script>
 </body>

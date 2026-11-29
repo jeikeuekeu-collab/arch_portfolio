@@ -8,10 +8,27 @@ const PAGES=[];
 const add=(...p)=>PAGES.push(...p);
 
 /* ---------- 표지 ---------- */
-add({sec:'cover',html:`<div class="pg cover"><div class="hand" style="font-size:26px">architecture diary</div>
-<h1 style="margin-top:40px">ARCHI<br>DIARY<br>2025–26</h1>
-<p style="margin-top:22px;max-width:360px;font-size:15px;line-height:1.6">공존하기 때문에 발생하는 문제를<br>공간으로 해결할 수 있는가?</p>
-<div class="label"><span>신구대학교 건축학과</span><b>유시윤</b><span style="font-size:12px;opacity:.8">SHINGU UNIVERSITY · DEPARTMENT OF ARCHITECTURE</span></div></div>`});
+add({sec:'cover',hard:true,html:`<div class="pg leather">
+<div class="stitch"></div>
+<div class="emb"><span class="hand">architecture diary</span><b>ARCHI<br>DIARY</b><i>2025 – 26</i></div>
+<div class="owner">신구대학교 건축학과 · 유시윤</div>
+<div class="band"></div>
+<div class="flap"><div class="stitch"></div><svg class="studs" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="stud" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#c9ccd1"/><stop offset="1" stop-color="#5d6168"/></radialGradient></defs><circle cx="60.0" cy="60.0" r="4.2" fill="url(#stud)"/><circle cx="75.0" cy="60.0" r="5.7" fill="url(#stud)"/><circle cx="67.5" cy="73.0" r="5.7" fill="url(#stud)"/><circle cx="52.5" cy="73.0" r="5.7" fill="url(#stud)"/><circle cx="45.0" cy="60.0" r="5.7" fill="url(#stud)"/><circle cx="52.5" cy="47.0" r="5.7" fill="url(#stud)"/><circle cx="67.5" cy="47.0" r="5.7" fill="url(#stud)"/><circle cx="89.0" cy="67.7" r="6.3" fill="url(#stud)"/><circle cx="81.3" cy="81.2" r="6.3" fill="url(#stud)"/><circle cx="67.8" cy="89.0" r="6.3" fill="url(#stud)"/><circle cx="52.3" cy="89.0" r="6.3" fill="url(#stud)"/><circle cx="38.8" cy="81.3" r="6.3" fill="url(#stud)"/><circle cx="31.0" cy="67.8" r="6.3" fill="url(#stud)"/><circle cx="31.0" cy="52.3" r="6.3" fill="url(#stud)"/><circle cx="38.7" cy="38.8" r="6.3" fill="url(#stud)"/><circle cx="52.2" cy="31.0" r="6.3" fill="url(#stud)"/><circle cx="67.7" cy="31.0" r="6.3" fill="url(#stud)"/><circle cx="81.2" cy="38.7" r="6.3" fill="url(#stud)"/><circle cx="89.0" cy="52.2" r="6.3" fill="url(#stud)"/><circle cx="105.0" cy="60.0" r="6.8" fill="url(#stud)"/><circle cx="102.3" cy="75.4" r="6.8" fill="url(#stud)"/><circle cx="94.5" cy="88.9" r="6.8" fill="url(#stud)"/><circle cx="82.5" cy="99.0" r="6.8" fill="url(#stud)"/><circle cx="67.8" cy="104.3" r="6.8" fill="url(#stud)"/><circle cx="52.2" cy="104.3" r="6.8" fill="url(#stud)"/><circle cx="37.5" cy="99.0" r="6.8" fill="url(#stud)"/><circle cx="25.5" cy="88.9" r="6.8" fill="url(#stud)"/><circle cx="17.7" cy="75.4" r="6.8" fill="url(#stud)"/><circle cx="15.0" cy="60.0" r="6.8" fill="url(#stud)"/><circle cx="17.7" cy="44.6" r="6.8" fill="url(#stud)"/><circle cx="25.5" cy="31.1" r="6.8" fill="url(#stud)"/><circle cx="37.5" cy="21.0" r="6.8" fill="url(#stud)"/><circle cx="52.2" cy="15.7" r="6.8" fill="url(#stud)"/><circle cx="67.8" cy="15.7" r="6.8" fill="url(#stud)"/><circle cx="82.5" cy="21.0" r="6.8" fill="url(#stud)"/><circle cx="94.5" cy="31.1" r="6.8" fill="url(#stud)"/><circle cx="102.3" cy="44.6" r="6.8" fill="url(#stud)"/></svg></div>
+<svg class="charm" viewBox="0 0 220 330" aria-hidden="true"><defs>
+<linearGradient id="slv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".5" stop-color="#a9adb4"/><stop offset="1" stop-color="#e3e5e8"/></linearGradient>
+<radialGradient id="riv" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#7b8088"/></radialGradient></defs>
+<path d="M70 0 C 66 30, 74 56, 80 78" stroke="url(#slv)" stroke-width="3.4" stroke-dasharray="0.1 5.2" stroke-linecap="round" fill="none"/>
+<circle cx="82" cy="96" r="17" fill="none" stroke="url(#slv)" stroke-width="7"/>
+<g transform="translate(96 168) rotate(-14)">
+<path d="M0-62 L17-21 L60-19 L26 8 L38 50 L0 26 L-38 50 L-26 8 L-60-19 L-17-21Z" fill="#1d1b20" stroke="#0a090b" stroke-width="2"/>
+<path d="M0-62 L17-21 L60-19 L26 8 L38 50 L0 26 L-38 50 L-26 8 L-60-19 L-17-21Z" fill="none" stroke="#4a464e" stroke-width="1" stroke-dasharray="3 3" transform="scale(.86)"/>
+<circle cy="-44" r="5" fill="url(#riv)"/><circle cx="42" cy="-14" r="4" fill="url(#riv)"/><circle cx="-42" cy="-14" r="4" fill="url(#riv)"/><circle cx="26" cy="36" r="4" fill="url(#riv)"/><circle cx="-26" cy="36" r="4" fill="url(#riv)"/>
+<text y="4" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="11" letter-spacing=".5" fill="#e9e6df" transform="rotate(-8)">YOO SIYOON</text></g>
+<path d="M88 214 v18" stroke="url(#slv)" stroke-width="2.4"/><circle cx="88" cy="236" r="4" fill="none" stroke="url(#slv)" stroke-width="2"/>
+<path d="M76 246 h24 v-10 l-12 -10 l-12 10z M76 246 v22 h24 v-22" fill="url(#slv)" stroke="#8a8e95" stroke-width="1"/><rect x="85" y="255" width="6" height="13" fill="#6f737a"/>
+<path d="M128 206 v26" stroke="url(#slv)" stroke-width="2.4"/><circle cx="128" cy="236" r="4" fill="none" stroke="url(#slv)" stroke-width="2"/>
+<path d="M128 242 l5 11 l12 1 l-9 8 l3 12 l-11-6 l-11 6 l3-12 l-9-8 l12-1z" fill="url(#slv)" stroke="#8a8e95" stroke-width="1"/><circle cx="128" cy="258" r="2.2" fill="#A32857"/></svg>
+</div>`});
 
 /* ---------- 목차 ---------- */
 add({sec:'index',html:`<div class="pg"><div class="head"><b>THIS DIARY BELONGS TO</b><span class="hand">since 2025</span></div><div class="body" style="justify-content:center;gap:22px">
@@ -150,4 +167,4 @@ add({sec:'about',toc:'About · Contact',html:`<div class="pg"><div class="head">
 <h3>Contact</h3><p class="sm">GitHub — <a href="https://github.com/jeikeuekeu-collab/archAI">github.com/jeikeuekeu-collab/archAI</a></p>
 </div><div class="foot"><span></span><span class="pnum"></span></div></div>`});
 add({sec:'about',html:`<div class="pg" style="justify-content:center;align-items:center;text-align:center"><div class="hand" style="font-size:30px;color:var(--mute)">to be continued…</div><p class="xs" style="margin-top:10px">© 2026 유시윤 · Architecture Diary</p></div>`});
-add({sec:'end',html:`<div class="pg backcover"><p class="hand" style="font-size:24px">ARCHI DIARY · 2025–26</p></div>`});
+add({sec:'end',hard:true,html:`<div class="pg leather back-leather"><div class="stitch"></div><div class="emb" style="top:auto;bottom:60px"><i>ARCHI DIARY · 2025–26</i></div></div>`});

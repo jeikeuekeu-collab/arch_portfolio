@@ -9,107 +9,79 @@ PAGES.forEach((p,i)=>{
   if(p.sec==='end'&&pages.length%2===0)pages.push(blank());
   pages.push(p);
 });
-const N=pages.length, LEAVES=N/2;
+const N=pages.length;
 const SECS=[['index','목차','t-index'],['orbit','ORBIT','t-orbit'],['coex','공존의 풍경화','t-coex'],['model','3D 모델','t-model'],['about','About','t-about']];
-const secStart=s=>{const i=pages.findIndex(p=>p.sec===s);return pages[i].divider||s==='model'||s==='about'?i:i;};
+const secStart=s=>pages.findIndex(p=>p.sec===s);
 const label=i=>i===0||pages[i].sec==='end'?'':String(i);
-
-const book=document.getElementById('book'),scaler=document.getElementById('scaler'),single=document.getElementById('single');
-let mode='',f=0,cur=0;
 
 /* 목차 */
 const tocHTML=()=>{let out='',last='';pages.forEach((p,i)=>{
-  if(p.sec!==last&&['orbit','coex','model','about'].includes(p.sec)){last=p.sec;const t=SECS.find(s=>s[0]===p.sec)[1];out+=`<li class="ch"><span class="swatch ${'t-'+p.sec}" style="width:12px;height:12px"></span><button data-go="${secStart(p.sec)}">${p.sec==='orbit'?'01 ORBIT':p.sec==='coex'?'02 LANDSCAPE OF COEXISTENCE':p.sec==='model'?'03 3D MODEL':'04 ABOUT'}</button><span class="dots"></span><span class="pn">${secStart(p.sec)}</span></li>`;}
+  if(p.sec!==last&&['orbit','coex','model','about'].includes(p.sec)){last=p.sec;out+=`<li class="ch"><span class="swatch t-${p.sec}" style="width:12px;height:12px"></span><button data-go="${secStart(p.sec)}">${{orbit:'01 ORBIT',coex:'02 LANDSCAPE OF COEXISTENCE',model:'03 3D MODEL',about:'04 ABOUT'}[p.sec]}</button><span class="dots"></span><span class="pn">${secStart(p.sec)}</span></li>`;}
   if(p.toc&&!['model','about'].includes(p.sec))out+=`<li style="padding-left:22px"><button data-go="${i}">${p.toc}</button><span class="dots"></span><span class="pn">${i}</span></li>`;
 });return out;};
-const fill=el=>{const t=el.querySelector('#toc');if(t)t.innerHTML=tocHTML();};
 
-/* 탭 */
+/* 페이지 만들기 */
+const book=document.getElementById('book'),stage=document.getElementById('stage');
+pages.forEach((p,i)=>{
+  const d=document.createElement('div');d.className='page '+(i%2?'L':'R');d.dataset.i=i;
+  if(p.hard)d.dataset.density='hard';
+  d.innerHTML=p.html;const pn=d.querySelector('.pnum');if(pn)pn.textContent=label(i);
+  const t=d.querySelector('#toc');if(t)t.innerHTML=tocHTML();
+  book.appendChild(d);
+});
+/* 사진·3D 조작이 책장 넘기기로 잡히지 않게 */
+book.querySelectorAll('.fig,.viewer,input').forEach(el=>['mousedown','touchstart'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation(),{passive:true})));
+
+const pf=new St.PageFlip(book,{width:W,height:H,size:'stretch',minWidth:330,maxWidth:2000,minHeight:280,maxHeight:2800,
+  showCover:true,usePortrait:true,autoSize:true,maxShadowOpacity:0.45,flippingTime:850,mobileScrollSupport:false,drawShadow:true,showPageCorners:true});
+pf.loadFromHTML(book.querySelectorAll('.page'));
+
+/* 탭 · 스프링 */
 const tabs=document.getElementById('tabs'),mtabs=document.getElementById('mtabs');
 const tabHTML=SECS.map(s=>`<button class="tab ${s[2]}" data-sec="${s[0]}">${s[1]}</button>`).join('');
 tabs.innerHTML=tabHTML;mtabs.innerHTML=tabHTML;
+const rings=document.createElement('div');rings.className='rings';rings.innerHTML='<i></i>'.repeat(16);stage.appendChild(rings);
 
-/* 펼침(2쪽) 모드 */
-function buildSpread(){
-  book.innerHTML='<div class="rings">'+'<i></i>'.repeat(16)+'</div>';
-  for(let k=0;k<LEAVES;k++){
-    const a=pages[2*k],b=pages[2*k+1];
-    const leaf=document.createElement('div');leaf.className='leaf';leaf.dataset.k=k;
-    leaf.innerHTML=`<div class="face front ${a.sec==='cover'?'cover':''}" data-i="${2*k}">${a.html}</div><div class="face back" data-i="${2*k+1}">${b.html}</div>`;
-    book.appendChild(leaf);
-  }
-  book.querySelectorAll('.face').forEach(fc=>{const pn=fc.querySelector('.pnum');if(pn)pn.textContent=label(+fc.dataset.i);fill(fc);});
-  book.appendChild(tabs);
-  setLeaves(false);
-}
-function setLeaves(anim=true){
-  const ls=[...book.querySelectorAll('.leaf')];
-  const chg=ls.filter((l,k)=>(k<f)!==l.classList.contains('flipped'));
-  const fwd=chg.length&&+chg[0].dataset.k<f;
-  if(!fwd)chg.reverse();
-  ls.forEach((l,k)=>{if(!chg.includes(l)||!anim){l.classList.toggle('flipped',k<f);l.style.zIndex=k<f?k:LEAVES-k;}});
-  if(anim)chg.forEach((l,n)=>{const k=+l.dataset.k;l.style.zIndex=2000+n;
-    setTimeout(()=>{l.classList.toggle('flipped',k<f);setTimeout(()=>{l.style.zIndex=l.classList.contains('flipped')?k:LEAVES-k;},850);},n*70);});
-  book.classList.toggle('closed',f===0);book.classList.toggle('ended',f===LEAVES);
-  cur=f===0?0:2*f-1;after();
-}
-/* 한 쪽 모드 */
-function buildSingle(){showSingle(false);}
-function showSingle(anim=true){
-  const p=pages[cur];single.className='single'+(p.sec==='cover'?' cover':'');
-  single.innerHTML=`<div class="face front" data-i="${cur}">${p.html}</div>`;
-  const pn=single.querySelector('.pnum');if(pn)pn.textContent=label(cur);fill(single);
-  if(anim){void single.offsetWidth;single.classList.add('turn');}
+function place(){
+  const b=pf.getBoundsRect(),br=book.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+  if(!b)return;
+  book.style.setProperty('--ps',b.pageWidth/W);
+  const left=br.left-sr.left+b.left,top=br.top-sr.top+b.top;
+  tabs.style.left=(left+b.width-14)+'px';tabs.style.top=(top+b.height*0.09)+'px';
+  tabs.style.setProperty('--tw',Math.max(40,Math.min(50,b.pageWidth*0.09))+'px');
+  rings.style.left=(left+b.width/2-14)+'px';rings.style.top=(top+b.height*0.04)+'px';rings.style.height=(b.height*0.92)+'px';
   after();
 }
-function go(i){
-  i=Math.max(0,Math.min(N-1,i));
-  if(mode==='spread'){f=Math.min(LEAVES,Math.ceil(i/2));if(i===N-1)f=LEAVES;setLeaves(true);}
-  else{if(i===cur)return;cur=i;showSingle(true);}
-}
-const next=()=>mode==='spread'?(f<LEAVES&&(f++,setLeaves(true))):go(cur+1);
-const prev=()=>mode==='spread'?(f>0&&(f--,setLeaves(true))):go(cur-1);
-
-function visible(){return mode==='spread'?[2*f-1,2*f].filter(i=>i>=0&&i<N):[cur];}
+function visible(){const i=pf.getCurrentPageIndex();if(pf.getOrientation()==='portrait')return[i];if(i===0)return[0];if(i>=N-1)return[N-1];return i%2?[i,i+1]:[i-1,i];}
 function after(){
   const vis=visible(),secs=vis.map(i=>pages[i].sec);
-  const active=secs.find(s=>SECS.some(x=>x[0]===s))||(secs.includes('cover')?'':'');
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',secs.includes(t.dataset.sec)));
-  document.getElementById('pno').textContent=vis.map(label).filter(Boolean).join(' – ')||(cur===0||f===0?'cover':'end');
+  document.getElementById('pno').textContent=vis.map(label).filter(Boolean).join(' – ')||(vis[0]===0?'cover':'end');
+  rings.classList.toggle('on',pf.getOrientation()==='landscape'&&vis.length===2);
   const s=SECS.find(x=>secs.includes(x[0]));
   try{const h=s?'#'+s[0]:'';if(location.hash!==h)history.replaceState(null,'',h||location.pathname);}catch(e){}
   const el=document.getElementById('viewer');
-  if(el&&vis.some(i=>pages[i].sec==='model'))setTimeout(()=>window.Viewer&&Viewer.attach(el,document.getElementById('m-ctrl')),mode==='spread'?500:50);
+  if(el&&vis.some(i=>pages[i].sec==='model'))setTimeout(()=>window.Viewer&&Viewer.attach(el,document.getElementById('m-ctrl')),300);
   else window.Viewer&&Viewer.pause();
 }
+pf.on('flip',after);pf.on('changeOrientation',()=>setTimeout(place,50));pf.on('init',()=>setTimeout(place,30));
+addEventListener('resize',()=>setTimeout(place,80));
+new ResizeObserver(()=>place()).observe(book);
 
-/* 크기 맞춤 */
-function layout(){
-  const narrow=innerWidth<=820, m=narrow?'single':'spread';
-  if(m!==mode){const keep=mode==='spread'?cur:mode==='single'?cur:0;mode=m;
-    if(m==='spread'){book.style.display='';single.style.display='none';f=Math.ceil(keep/2);buildSpread();}
-    else{book.style.display='none';single.style.display='';cur=keep;buildSingle();}}
-  const st=document.getElementById('stage').getBoundingClientRect();
-  let s,w,h;
-  if(mode==='spread'){w=W*2+60;h=H;s=Math.min((st.width-30)/w,(st.height-24)/h);book.style.transform=`scale(${s})`;scaler.style.width=(w*s)+'px';scaler.style.height=(h*s)+'px';}
-  else{s=Math.min((st.width-16)/W,(st.height-12)/H);single.style.transform=`scale(${s})`;scaler.style.width=(W*s)+'px';scaler.style.height=(H*s)+'px';}
-}
-addEventListener('resize',layout);
+/* 이동: 여러 장 건너뛰면 바로 그 근처로 간 다음 한 장 넘김 */
+function go(i){i=Math.max(0,Math.min(N-1,i));const cur=visible();if(cur.includes(i))return;
+  const fwd=i>cur[0];const near=fwd?Math.max(0,i-2):Math.min(N-1,i+2);
+  if(Math.abs(i-cur[0])>3)pf.turnToPage(near);
+  setTimeout(()=>pf.flip(i,'top'),40);}
+const next=()=>pf.flipNext('top'),prev=()=>pf.flipPrev('top');
 
-/* 입력 */
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){go(+g.dataset.go);return;}
   const t=e.target.closest('.tab');if(t){go(secStart(t.dataset.sec));return;}
-  const fg=e.target.closest('.fig');if(fg){openLB(fg.dataset.full,fg.querySelector('img').alt);return;}
-  if(e.target.closest('button,a,input,.noflip,.lb,.bar'))return;
-  const fc=e.target.closest('.face');if(!fc)return;
-  if(mode==='single'){const r=fc.getBoundingClientRect();(e.clientX-r.left<r.width*0.3?prev:next)();}
-  else fc.classList.contains('front')?next():prev();
+  const fg=e.target.closest('.fig');if(fg){openLB(fg.dataset.full,fg.querySelector('img').alt);}
 });
 addEventListener('keydown',e=>{if(lb.classList.contains('on')){if(e.key==='Escape')closeLB();return;}
   if(e.target.closest('input'))return;if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev();});
-let tx=null;document.addEventListener('touchstart',e=>{if(e.target.closest('.noflip'))return;tx=e.touches[0].clientX;},{passive:true});
-document.addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50)(d<0?next:prev)();},{passive:true});
 document.getElementById('btn-prev').onclick=prev;document.getElementById('btn-next').onclick=next;
 
 /* 라이트박스 */
@@ -118,9 +90,8 @@ function openLB(src,alt){lbi.src=src;lbi.alt=alt||'';lb.classList.add('on');lb.q
 function closeLB(){lb.classList.remove('on');lbi.src='';}
 lb.addEventListener('click',closeLB);
 
-/* 시작: #orbit 같은 주소로 바로 열기 */
+/* 주소(#orbit 등)로 바로 열기 */
 const h0=location.hash.slice(1);
-layout();
-if(SECS.some(s=>s[0]===h0))setTimeout(()=>go(secStart(h0)),300);
+if(SECS.some(s=>s[0]===h0))setTimeout(()=>{pf.turnToPage(secStart(h0));after();},120);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SECS.some(s=>s[0]===h)&&!visible().some(i=>pages[i].sec===h))go(secStart(h));});
 }
